@@ -19,8 +19,8 @@ GHR=$(date +%H -d "$YY$MM$DD $HH - 6 hours")
 HOMEglobal=${HOMEglobal:-$project_source_dir/../../}
 EXECDIR=$project_source_dir/build/bin   #${CMAKE_BINARY_DIR}/bin
 WORKDIR=$project_binary_dir/test/testrun
-RSTDIR=$GDASAPP_TESTDATA/soil/bkg
-INCDIR=$GDASAPP_TESTDATA/soil/inc
+RSTDIR=$GDASAPP_LAND_TESTDATA/soil/bkg
+INCDIR=$GDASAPP_LAND_TESTDATA/soil/inc
 
 # Detect machine
 #source "${HOMEglobal}/ush/detect_machine.sh"
@@ -41,15 +41,15 @@ export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:${HOMEglobal}/lib"
 
 # stage restarts
 # stage increments
-#if [[ -e $WORKDIR ]]; then
-#  rm -rf $WORKDIR
-#fi
 #if [[ ! -e $WORKDIR ]]; then
 #    mkdir -p $WORKDIR
-#    ln -s RSTDIR $WORKDIR/bkg
-#    ln -s INCDIR $WORKDIR/inc
-#    mkdir $WORKDIR/anl
-#fi
+if [[ -e $WORKDIR ]]; then
+    rm -rf $WORKDIR
+    mkdir -p $WORKDIR
+    ln -s RSTDIR $WORKDIR/bkg
+    ln -s INCDIR $WORKDIR/inc
+    mkdir $WORKDIR/anl
+fi
 cd $WORKDIR
 
 # ToDO: add template parsing to produce fv3jedi_soil_incr.yaml
