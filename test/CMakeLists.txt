@@ -7,6 +7,12 @@ if(DEFINED ENV{GDASAPP_LAND_TESTDATA})
             "Set GDASAPP_LAND_TESTDATA to a directory containing 'soil'."
         )
     endif()
+    if(NOT IS_DIRECTORY "${GDASAPP_LAND_TESTDATA}/snow")
+      message(FATAL_ERROR
+            "Snow inc test data dir  '${GDASAPP_LAND_TESTDATA}/snow' was not found."
+            "Set GDASAPP_LAND_TESTDATA to a directory containing 'snow'."
+        )
+    endif()    
 endif()    
 # ToDO: store and get soil test data to/from EMC FTP server with the rest of GDASApp test data
 
@@ -46,5 +52,5 @@ endif()
 ## create testreference dir
 #file(MAKE_DIRECTORY ${PROJECT_BINARY_DIR}/test/testreference)
 
-add_subdirectory(soil)      # 
-#add_subdirectory(snow) # ToDO: add snow incr tests if necessary
+add_subdirectory(soil)     
+add_subdirectory(snow)
