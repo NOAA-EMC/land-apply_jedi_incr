@@ -100,7 +100,7 @@ EOF
 # Create submission script
 ${project_source_dir}/gdas/test/workflow/generate_job_script.py ${config_yaml}
 
-hosts_yaml="$project_source_dir/test/workflow/hosts/${MACHINE_ID}.yaml"
+hosts_yaml="$project_source_dir/gdas/test/workflow/hosts/${MACHINE_ID}.yaml"
 [[ -r "$hosts_yaml" ]] || { echo "Missing hosts file: $hosts_yaml" >&2; exit 1; }
 
 SCHEDULER=$(awk -F: '/^[[:space:]]*SCHEDULER[[:space:]]*:/ {
