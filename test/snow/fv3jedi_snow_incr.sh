@@ -1,12 +1,6 @@
 #!/bin/bash
 set -e
 ################################################
-YY=2022
-MM=05
-DD=15
-HH=12
-FILEDATE=$YY$MM$DD.${HH}0000
-RES=96
 
 project_binary_dir=$1
 project_source_dir=$2
@@ -50,9 +44,11 @@ fi
 if [[ -e $WORKDIR ]]; then
 #    rm -rf $WORKDIR
     #mkdir -p $WORKDIR
+    unlink $WORKDIR/bkg 
+    unlink $WORKDIR/inc
     ln -s RSTDIR $WORKDIR/bkg
     ln -s INCDIR $WORKDIR/inc
-    mkdir $WORKDIR/anl
+    mkdir -p $WORKDIR/anl
     #cp $project_binary_dir/fv3jedi_snow_incr.yaml $WORKDIR
 else
     echo "error! workdir doesn't exist"
