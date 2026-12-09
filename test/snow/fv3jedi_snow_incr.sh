@@ -2,21 +2,19 @@
 set -e
 ################################################
 
-project_binary_dir=$1
-project_source_dir=$2
-
-GYMD=$(date +%Y%m%d -d "$YY$MM$DD $HH - 6 hours")
-GHR=$(date +%H -d "$YY$MM$DD $HH - 6 hours")
+project_binary_dir=$(realpath "$1")
+project_source_dir=$(realpath "$2")
 
 # Set HOMEglobal here if running GDASApp outside of GW
 #HOMEglobal=
-HOMEglobal=${HOMEglobal:-$project_source_dir/../../../}
-EXECDIR=$project_source_dir/build/bin   #${CMAKE_BINARY_DIR}/bin
+HOMEglobal=${HOMEglobal:-"$project_source_dir/../../../"}
+HOMEglobal=$(realpath "$HOMEglobal")
+EXECDIR="$project_source_dir/build/bin"
 WORKDIR=${WORKING_DIRECTORY:-"$project_binary_dir/test/testrun"}
 
 export GDASAPP_LAND_TESTDATA=/scratch4/NCEPDEV/land/data/DA/LAND_INC
-RSTDIR=$GDASAPP_LAND_TESTDATA/snow/bkg
-INCDIR=$GDASAPP_LAND_TESTDATA/snow/inc
+RSTDIR="$GDASAPP_LAND_TESTDATA/snow/bkg"
+INCDIR="$GDASAPP_LAND_TESTDATA/snow/inc"
 
 # Detect machine
 source "${HOMEglobal}/ush/detect_machine.sh"
@@ -38,24 +36,24 @@ export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:${HOMEglobal}/lib"
 # stage restarts
 # stage increments
 if [[ ! -e $WORKDIR ]]; then
-    mkdir -p $WORKDIR     #echo "error! workdir doesn't exist" && exit 1
-    cp $project_binary_dir/test/snow/fv3jedi_snow_incr.yaml $WORKDIR
+    mkdir -p "$WORKDIR"
+    cp "$project_binary_dir/test/snow/fv3jedi_snow_incr.yaml" "$WORKDIR/"
 fi
+
 if [[ -e $WORKDIR ]]; then
 #    rm -rf $WORKDIR
     #mkdir -p $WORKDIR
-    unlink $WORKDIR/bkg 
-    unlink $WORKDIR/inc
-    ln -s RSTDIR $WORKDIR/bkg
-    ln -s INCDIR $WORKDIR/inc
-    mkdir -p $WORKDIR/anl
+    rm -f "$WORKDIR/bkg" "$WORKDIR/inc"
+    ln -s "$RSTDIR" "$WORKDIR/bkg"
+    ln -s "$INCDIR" "$WORKDIR/inc"
+    mkdir -p "$WORKDIR/anl"
     #cp $project_binary_dir/fv3jedi_snow_incr.yaml $WORKDIR
 else
     echo "error! workdir doesn't exist"
     exit 1
 fi
 
-cd $WORKDIR
+cd "$WORKDIR"
 
 # ToDO: add template parsing to produce fv3jedi_snow_incr.yaml
 # for now using exising .yaml 
@@ -101,16 +99,31 @@ EOF
 
 # Create submission script
 ${project_source_dir}/gdas/test/workflow/generate_job_script.py ${config_yaml}
-SCHEDULER=$(echo `grep SCHEDULER ${$project_source_dir}/test/workflow/hosts/${MACHINE_ID}.yaml | cut -d":" -f2` | tr -d ' ')
 
-# Submit script
-if [[ $SCHEDULER = 'slurm' ]]; then
-    sbatch --export=ALL --wait ${submitsh}
-elif [[ $SCHEDULER = 'pbspro' ]]; then
-    qsub -V -W block=true ${submitsh}
-else
-    echo "UNKOWN SCHEDULER $SCHEDULER"
-fi
+hosts_yaml="$project_source_dir/test/workflow/hosts/${MACHINE_ID}.yaml"
+[[ -r "$hosts_yaml" ]] || { echo "Missing hosts file: $hosts_yaml" >&2; exit 1; }
+
+SCHEDULER=$(awk -F: '/^[[:space:]]*SCHEDULER[[:space:]]*:/ {
+  gsub(/[[:space:]]/, "", $2); print $2; exit
+}' "$hosts_yaml")
+
+#SCHEDULER=$(echo `grep SCHEDULER ${$project_source_dir}/test/workflow/hosts/${MACHINE_ID}.yaml | cut -d":" -f2` | tr -d ' ')
+
+case "$SCHEDULER" in
+  slurm)  sbatch --export=ALL --wait "$submitsh" ;;
+  pbspro) qsub -V -W block=true "$submitsh" ;;
+  *)      echo "Unknown scheduler: $SCHEDULER" >&2; exit 1 ;;
+esac
+
+## Submit script
+#if [[ $SCHEDULER = 'slurm' ]]; then
+#    sbatch --export=ALL --wait ${submitsh}
+#elif [[ $SCHEDULER = 'pbspro' ]]; then
+#    qsub -V -W block=true ${submitsh}
+#else
+#    echo "UNKOWN SCHEDULER $SCHEDULER"
+#fi
+
 rc=$?
 
 exit $rc
