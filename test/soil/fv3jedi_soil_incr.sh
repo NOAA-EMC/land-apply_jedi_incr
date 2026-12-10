@@ -1,28 +1,20 @@
 #!/bin/bash
 set -e
 ################################################
-YY=2022
-MM=05
-DD=15
-HH=12
-FILEDATE=$YY$MM$DD.${HH}0000
-RES=96
 
-project_binary_dir=$1
-project_source_dir=$2
-
-GYMD=$(date +%Y%m%d -d "$YY$MM$DD $HH - 6 hours")
-GHR=$(date +%H -d "$YY$MM$DD $HH - 6 hours")
+project_binary_dir=$(realpath "$1")
+project_source_dir=$(realpath "$2")
 
 # Set HOMEglobal here if running GDASApp outside of GW
 #HOMEglobal=
-HOMEglobal=${HOMEglobal:-$project_source_dir/../../../}
-EXECDIR=$project_source_dir/build/bin   #${CMAKE_BINARY_DIR}/bin
+HOMEglobal=${HOMEglobal:-"$project_source_dir/../../../"}
+HOMEglobal=$(realpath "$HOMEglobal")
+EXECDIR="${project_binary_dir}/../bin"
 WORKDIR=${WORKING_DIRECTORY:-"$project_binary_dir/test/testrun"}
 
 export GDASAPP_LAND_TESTDATA=/scratch4/NCEPDEV/land/data/DA/LAND_INC
-RSTDIR=$GDASAPP_LAND_TESTDATA/soil/bkg
-INCDIR=$GDASAPP_LAND_TESTDATA/soil/inc
+RSTDIR="$GDASAPP_LAND_TESTDATA/soil/bkg"
+INCDIR="$GDASAPP_LAND_TESTDATA/soil/inc"
 
 # Detect machine
 source "${HOMEglobal}/ush/detect_machine.sh"
@@ -44,27 +36,28 @@ export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:${HOMEglobal}/lib"
 # stage restarts
 # stage increments
 if [[ ! -e $WORKDIR ]]; then
-    mkdir -p $WORKDIR     #echo "error! workdir doesn't exist" && exit 1
-    cp $project_binary_dir/test/soil/fv3jedi_soil_incr.yaml $WORKDIR
+    mkdir -p "$WORKDIR"
+    cp "$project_source_dir/land-jediincr/test/soil/fv3jedi_soil_incr.yaml" "$WORKDIR/"
 fi
+
 if [[ -e $WORKDIR ]]; then
 #    rm -rf $WORKDIR
     #mkdir -p $WORKDIR
-    ln -s RSTDIR $WORKDIR/bkg
-    ln -s INCDIR $WORKDIR/inc
-    mkdir $WORKDIR/anl
-    #cp $project_binary_dir/fv3jedi_soil_incr.yaml $WORKDIR
+    rm -f "$WORKDIR/bkg" "$WORKDIR/inc"
+    ln -s "$RSTDIR" "$WORKDIR/bkg"
+    ln -s "$INCDIR" "$WORKDIR/inc"
+    mkdir -p "$WORKDIR/anl"
+    cp "$project_source_dir/land-jediincr/test/soil/fv3jedi_soil_incr.yaml" "$WORKDIR/"
 else
     echo "error! workdir doesn't exist"
     exit 1
 fi
 
-cd $WORKDIR
+cd "$WORKDIR"
 
 # ToDO: add template parsing to produce fv3jedi_soil_incr.yaml
 # for now using exising .yaml 
-
-echo 'do_snowDA: calling fv3jedi add soil ncrement'
+echo 'calling fv3jedi add soil ncrement'
 
 # Create script to run executable
 runsh="./apply_incr.sh"
@@ -102,19 +95,30 @@ command: ${runsh}
 filename: ${submitsh}
 EOF
 
-
 # Create submission script
 ${project_source_dir}/gdas/test/workflow/generate_job_script.py ${config_yaml}
-SCHEDULER=$(echo `grep SCHEDULER ${$project_source_dir}/test/workflow/hosts/${MACHINE_ID}.yaml | cut -d":" -f2` | tr -d ' ')
 
-# Submit script
-if [[ $SCHEDULER = 'slurm' ]]; then
-    sbatch --export=ALL --wait ${submitsh}
-elif [[ $SCHEDULER = 'pbspro' ]]; then
-    qsub -V -W block=true ${submitsh}
-else
-    echo "UNKOWN SCHEDULER $SCHEDULER"
-fi
+hosts_yaml="$project_source_dir/gdas/test/workflow/hosts/${MACHINE_ID}.yaml"
+[[ -r "$hosts_yaml" ]] || { echo "Missing hosts file: $hosts_yaml" >&2; exit 1; }
+
+SCHEDULER=$(awk -F: '/^[[:space:]]*SCHEDULER[[:space:]]*:/ {
+  gsub(/[[:space:]]/, "", $2); print $2; exit
+}' "$hosts_yaml")
+
+case "$SCHEDULER" in
+  slurm)  sbatch --export=ALL --wait "$submitsh" ;;
+  pbspro) qsub -V -W block=true "$submitsh" ;;
+  *)      echo "Unknown scheduler: $SCHEDULER" >&2; exit 1 ;;
+esac
+
+#if [[ -f "soilinc.erlog" ]]; then
+#    echo "===== soilinc.erlog ====="
+#    cat "soilinc.erlog"
+#    echo "===== end soilinc.erlog ====="
+#else
+#    echo "soilinc.erlog not found " >&2
+#fi
+
 rc=$?
 
 exit $rc

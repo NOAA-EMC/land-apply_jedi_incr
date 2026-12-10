@@ -8,13 +8,15 @@ project_source_dir=$(realpath "$2")
 # Set HOMEglobal here if running GDASApp outside of GW
 #HOMEglobal=
 HOMEglobal=${HOMEglobal:-"$project_source_dir/../../../"}
+echo "home global: ${HOMEglobal}"
 HOMEglobal=$(realpath "$HOMEglobal")
-EXECDIR="$project_source_dir/build/bin"
+EXECDIR="${project_binary_dir}/../bin"
 WORKDIR=${WORKING_DIRECTORY:-"$project_binary_dir/test/testrun"}
 
 export GDASAPP_LAND_TESTDATA=/scratch4/NCEPDEV/land/data/DA/LAND_INC
 RSTDIR="$GDASAPP_LAND_TESTDATA/snow/bkg"
 INCDIR="$GDASAPP_LAND_TESTDATA/snow/inc"
+FV3JEDIDIR="$GDASAPP_LAND_TESTDATA/snow/fv3jedi"
 
 # Detect machine
 source "${HOMEglobal}/ush/detect_machine.sh"
@@ -37,17 +39,18 @@ export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:${HOMEglobal}/lib"
 # stage increments
 if [[ ! -e $WORKDIR ]]; then
     mkdir -p "$WORKDIR"
-    cp "$project_binary_dir/test/snow/fv3jedi_snow_incr.yaml" "$WORKDIR/"
+    cp "$project_source_dir/land-jediincr/test/snow/fv3jedi_snow_incr.yaml" "$WORKDIR/"
 fi
 
 if [[ -e $WORKDIR ]]; then
 #    rm -rf $WORKDIR
     #mkdir -p $WORKDIR
-    rm -f "$WORKDIR/bkg" "$WORKDIR/inc"
+    rm -f "$WORKDIR/bkg" "$WORKDIR/inc" "$WORKDIR/fv3jedi"
     ln -s "$RSTDIR" "$WORKDIR/bkg"
     ln -s "$INCDIR" "$WORKDIR/inc"
+    ln -s "$FV3JEDIDIR" "$WORKDIR/fv3jedi"   #TODO: get this from gdas fix
     mkdir -p "$WORKDIR/anl"
-    #cp $project_binary_dir/fv3jedi_snow_incr.yaml $WORKDIR
+    cp "$project_source_dir/land-jediincr/test/snow/fv3jedi_snow_incr.yaml" "$WORKDIR/"
 else
     echo "error! workdir doesn't exist"
     exit 1
@@ -58,7 +61,7 @@ cd "$WORKDIR"
 # ToDO: add template parsing to produce fv3jedi_snow_incr.yaml
 # for now using exising .yaml 
 
-echo 'do_snowDA: calling fv3jedi add snow increment'
+echo 'calling fv3jedi add snow increment'
 
 # Create script to run executable
 runsh="./apply_incr.sh"
@@ -115,14 +118,14 @@ case "$SCHEDULER" in
   *)      echo "Unknown scheduler: $SCHEDULER" >&2; exit 1 ;;
 esac
 
-## Submit script
-#if [[ $SCHEDULER = 'slurm' ]]; then
-#    sbatch --export=ALL --wait ${submitsh}
-#elif [[ $SCHEDULER = 'pbspro' ]]; then
-#    qsub -V -W block=true ${submitsh}
+#if [[ -f "snowinc.erlog" ]]; then
+#    echo "===== snowinc.erlog ====="
+#    cat "snowinc.erlog"
+#    echo "===== end snowinc.erlog ====="
 #else
-#    echo "UNKOWN SCHEDULER $SCHEDULER"
+#    echo "snowinc.erlog not found " >&2
 #fi
+
 
 rc=$?
 

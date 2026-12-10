@@ -2,7 +2,7 @@
 
 file(MAKE_DIRECTORY "${PROJECT_BINARY_DIR}/test/testrun")
 ## copy config file
-file(COPY "${PROJECT_SOURCE_DIR}/test/snow/fv3jedi_snow_incr.yaml" DESTINATION "${PROJECT_BINARY_DIR}/test/testrun}")
+file(COPY "${PROJECT_SOURCE_DIR}/test/snow/fv3jedi_snow_incr.yaml" DESTINATION "${PROJECT_BINARY_DIR}/test/testrun")
 ## link input files to test directory
 #file(CREATE_LINK ${PROJECT_SOURCE_DIR}/test/testdata/snow/bkg ${PROJECT_BINARY_DIR}/test/testrun/bkg SYMBOLIC)
 #file(CREATE_LINK ${PROJECT_SOURCE_DIR}/test/testdata/snow/inc ${PROJECT_BINARY_DIR}/test/testrun/inc SYMBOLIC)

@@ -34,6 +34,13 @@ background state:
   - slmsk
   - fraction_of_ice
   - totalSnowDepth
+  - snowxy
+  - sneqvoxy
+  - zsnsoxy
+  - tsnoxy
+  - snicexy
+  - snliqxy
+  - stc
   filetype: fms restart
   skip coupler file: true
   datapath: ./bkg
