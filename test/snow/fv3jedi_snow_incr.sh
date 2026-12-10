@@ -13,10 +13,10 @@ HOMEglobal=$(realpath "$HOMEglobal")
 EXECDIR="${project_binary_dir}/../bin"
 WORKDIR=${WORKING_DIRECTORY:-"$project_binary_dir/test/testrun"}
 
-export GDASAPP_LAND_TESTDATA=/scratch4/NCEPDEV/land/data/DA/LAND_INC
-RSTDIR="$GDASAPP_LAND_TESTDATA/snow/bkg"
-INCDIR="$GDASAPP_LAND_TESTDATA/snow/inc"
-FV3JEDIDIR="$GDASAPP_LAND_TESTDATA/snow/fv3jedi"
+export GDASAPP_LAND_TESTDATA=/scratch4/NCEPDEV/land/data/DA/LAND_INC/land_inc_test_c48
+RSTDIR="$GDASAPP_LAND_TESTDATA/bkg"
+INCDIR="$GDASAPP_LAND_TESTDATA/inc"
+FV3JEDIDIR="$GDASAPP_LAND_TESTDATA/fv3jedi"
 
 # Detect machine
 source "${HOMEglobal}/ush/detect_machine.sh"

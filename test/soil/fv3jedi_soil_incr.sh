@@ -12,9 +12,10 @@ HOMEglobal=$(realpath "$HOMEglobal")
 EXECDIR="${project_binary_dir}/../bin"
 WORKDIR=${WORKING_DIRECTORY:-"$project_binary_dir/test/testrun"}
 
-export GDASAPP_LAND_TESTDATA=/scratch4/NCEPDEV/land/data/DA/LAND_INC
-RSTDIR="$GDASAPP_LAND_TESTDATA/soil/bkg"
-INCDIR="$GDASAPP_LAND_TESTDATA/soil/inc"
+export GDASAPP_LAND_TESTDATA=/scratch4/NCEPDEV/land/data/DA/LAND_INC/land_inc_test_c48
+RSTDIR="$GDASAPP_LAND_TESTDATA/bkg"
+INCDIR="$GDASAPP_LAND_TESTDATA/inc"
+FV3JEDIDIR="$GDASAPP_LAND_TESTDATA/fv3jedi"
 
 # Detect machine
 source "${HOMEglobal}/ush/detect_machine.sh"
@@ -43,9 +44,10 @@ fi
 if [[ -e $WORKDIR ]]; then
 #    rm -rf $WORKDIR
     #mkdir -p $WORKDIR
-    rm -f "$WORKDIR/bkg" "$WORKDIR/inc"
+    rm -f "$WORKDIR/bkg" "$WORKDIR/inc" "$WORKDIR/fv3jedi"
     ln -s "$RSTDIR" "$WORKDIR/bkg"
     ln -s "$INCDIR" "$WORKDIR/inc"
+    ln -s "$FV3JEDIDIR" "$WORKDIR/fv3jedi"   #TODO: get this from gdas fix
     mkdir -p "$WORKDIR/anl"
     cp "$project_source_dir/land-jediincr/test/soil/fv3jedi_soil_incr.yaml" "$WORKDIR/"
 else

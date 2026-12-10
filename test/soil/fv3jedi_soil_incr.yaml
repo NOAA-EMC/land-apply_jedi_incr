@@ -11,14 +11,14 @@ geometry:
   io_layout:
   - 1
   - 1
-  npx: 97
-  npy: 97
+  npx: 49
+  npy: 49
   npz: 127
   ntiles: 6
-  _resol_name: c96
+  _resol_name: c48
 
 time window:
-  begin: '2022-05-15T09:00:00Z'
+  begin: '2022-05-15T15:00:00Z'
   length: PT6H
   bound to include: begin
 
@@ -26,7 +26,7 @@ print_summary: true
 print_debug: true
 
 background state:
-  datetime: '2022-05-15T12:00:00Z'
+  datetime: '2022-05-15T18:00:00Z'
   state variables: &stv
   - stc
   - slc
@@ -43,7 +43,7 @@ background state:
   filetype: fms restart
   skip coupler file: true
   datapath: ./bkg
-  filename_sfcd: 20220515.120000.sfc_data.nc
+  filename_sfcd: 20220515.180000.sfc_data.nc
     #filename_cplr: 20220515.120000.coupler.res
     #filename_orog: C96.mx100_oro_data.nc
   field io names: &fion
@@ -57,18 +57,18 @@ increment:
   - stc
   - slc
   #io:
-  datetime: '2022-05-15T12:00:00Z'
+  datetime: '2022-05-15T18:00:00Z'
   filetype: fms restart
   skip coupler file: true
   datapath: ./inc
-  filename_sfcd: 20220515.120000.sfc_data.nc
+  filename_sfcd: 20220515.180000.soil_increment.sfc_data.nc
 
 output state:
   state variables: *stv
   field io names: *fion
   filetype: fms restart
   skip coupler file: true
-  datetime: '2022-05-15T12:00:00Z'
+  datetime: '2022-05-15T18:00:00Z'
   datapath: ./anl
   #update existing file: true
   filename_sfcd: sfc_data.nc

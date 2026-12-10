@@ -11,11 +11,11 @@ geometry:
   io_layout:
   - 1
   - 1
-  npx: 97
-  npy: 97
+  npx: 49
+  npy: 49
   npz: 127
   ntiles: 6
-  _resol_name: c96
+  _resol_name: c48
 
 time window:
   begin: '2022-05-15T15:00:00Z'
@@ -63,7 +63,7 @@ increment:
   filetype: fms restart
   skip coupler file: true
   datapath: ./inc
-  filename_sfcd: 20220515.180000.sfc_data.nc
+  filename_sfcd: 20220515.180000.snow_increment.sfc_data.nc
 
 output state:
   state variables: *stv
