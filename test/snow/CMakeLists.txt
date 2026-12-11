@@ -1,19 +1,7 @@
 # test adding snow increment with fv3-jedi_snow_inc
-
 file(MAKE_DIRECTORY "${PROJECT_BINARY_DIR}/test/testrun")
-## copy config file
-file(COPY "${PROJECT_SOURCE_DIR}/test/snow/fv3jedi_snow_incr.yaml" DESTINATION "${PROJECT_BINARY_DIR}/test/testrun")
-## link input files to test directory
-#file(CREATE_LINK ${PROJECT_SOURCE_DIR}/test/testdata/snow/bkg ${PROJECT_BINARY_DIR}/test/testrun/bkg SYMBOLIC)
-#file(CREATE_LINK ${PROJECT_SOURCE_DIR}/test/testdata/snow/inc ${PROJECT_BINARY_DIR}/test/testrun/inc SYMBOLIC)
-#
 add_test(NAME test_fv3jedi_snow_incr
-         COMMAND ${PROJECT_SOURCE_DIR}/test/snow/fv3jedi_snow_incr.sh ${PROJECT_BINARY_DIR} ${CMAKE_SOURCE_DIR}  #${PROJECT_SOURCE_DIR}
+         COMMAND ${PROJECT_SOURCE_DIR}/test/snow/fv3jedi_snow_incr.sh ${PROJECT_BINARY_DIR} ${CMAKE_SOURCE_DIR}
          WORKING_DIRECTORY ${PROJECT_BINARY_DIR}/test/testrun)
 set_tests_properties(test_fv3jedi_snow_incr
-    PROPERTIES ENVIRONMENT "GDASAPP_TESTDATA=$ENV{GDASAPP_TESTDATA}")
-
-#add_test(NAME test_fv3jedi_snow_incr 
-#        COMMAND ${CMAKE_BINARY_DIR}/bin/fv3jedi_snow_incr.x ${PROJECT_BINARY_DIR}/test/testinput/fv3jedi_snow_incr.yaml
-#        WORKING_DIRECTORY ${PROJECT_BINARY_DIR}/test/)
-
+    PROPERTIES ENVIRONMENT "GDASAPP_LAND_TESTDATA=$ENV{GDASAPP_LAND_TESTDATA}")

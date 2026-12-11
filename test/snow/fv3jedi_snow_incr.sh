@@ -8,12 +8,10 @@ project_source_dir=$(realpath "$2")
 # Set HOMEglobal here if running GDASApp outside of GW
 #HOMEglobal=
 HOMEglobal=${HOMEglobal:-"$project_source_dir/../../../"}
-echo "home global: ${HOMEglobal}"
 HOMEglobal=$(realpath "$HOMEglobal")
 EXECDIR="${project_binary_dir}/../bin"
 WORKDIR=${WORKING_DIRECTORY:-"$project_binary_dir/test/testrun"}
 
-export GDASAPP_LAND_TESTDATA=/scratch4/NCEPDEV/land/data/DA/LAND_INC/land_inc_test_c48
 RSTDIR="$GDASAPP_LAND_TESTDATA/bkg"
 INCDIR="$GDASAPP_LAND_TESTDATA/inc"
 FV3JEDIDIR="$GDASAPP_LAND_TESTDATA/fv3jedi"
@@ -35,16 +33,9 @@ export PYTHONPATH
 # Export library path
 export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:${HOMEglobal}/lib"
 
-# stage restarts
-# stage increments
-if [[ ! -e $WORKDIR ]]; then
-    mkdir -p "$WORKDIR"
-    cp "$project_source_dir/land-jediincr/test/snow/fv3jedi_snow_incr.yaml" "$WORKDIR/"
-fi
+# stage background and increments
 
 if [[ -e $WORKDIR ]]; then
-#    rm -rf $WORKDIR
-    #mkdir -p $WORKDIR
     rm -f "$WORKDIR/bkg" "$WORKDIR/inc" "$WORKDIR/fv3jedi"
     ln -s "$RSTDIR" "$WORKDIR/bkg"
     ln -s "$INCDIR" "$WORKDIR/inc"
