@@ -1,7 +1,7 @@
 cmake_minimum_required( VERSION 3.12)
 project(landincr LANGUAGES Fortran C CXX )
 
-# Enables soil test 
+# Enables land incr test 
 enable_testing()
 
 # Print test output whenever a test fails
