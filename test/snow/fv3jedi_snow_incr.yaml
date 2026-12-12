@@ -1,0 +1,76 @@
+geometry:
+# geometry_type: fv3
+  fms initialization:
+    namelist filename: ./fv3jedi/fmsmpp.nml
+    field table filename: ./fv3jedi/field_table
+  field metadata override: ./fv3jedi/fieldmetadata/gfs_v17-land.yaml
+  akbk: ./fv3jedi/akbk.nc4
+  layout:
+  - 1
+  - 1
+  io_layout:
+  - 1
+  - 1
+  npx: 49
+  npy: 49
+  npz: 127
+  ntiles: 6
+  _resol_name: c48
+
+time window:
+  begin: '2022-05-15T15:00:00Z'
+  length: PT6H
+  bound to include: begin
+
+print_summary: true
+print_debug: true
+
+background state:
+  datetime: '2022-05-15T18:00:00Z'
+  state variables: &stv
+  - vtype
+  - stype
+  - sheleg
+  - slmsk
+  - fraction_of_ice
+  - totalSnowDepth
+  - snowxy
+  - sneqvoxy
+  - zsnsoxy
+  - tsnoxy
+  - snicexy
+  - snliqxy
+  - stc
+  filetype: fms restart
+  skip coupler file: true
+  datapath: ./bkg
+  filename_sfcd: 20220515.180000.sfc_data.nc
+    #filename_cplr: 20220515.180000.coupler.res
+    #filename_orog: C96.mx100_oro_data.nc
+  field io names: &fion
+    totalSnowDepth: snodl
+    sheleg: weasdl
+    fraction_of_ice: fice
+
+increment:
+  lsoil_incr: 1
+  variables:
+  - totalSnowDepth
+  field io names:
+    totalSnowDepth: snodl
+  #io:
+  datetime: '2022-05-15T18:00:00Z'
+  filetype: fms restart
+  skip coupler file: true
+  datapath: ./inc
+  filename_sfcd: 20220515.180000.snow_increment.sfc_data.nc
+
+output state:
+  state variables: *stv
+  field io names: *fion
+  filetype: fms restart
+  skip coupler file: true
+  datetime: '2022-05-15T18:00:00Z'
+  datapath: ./anl
+  #update existing file: true
+  filename_sfcd: sfc_data.nc
