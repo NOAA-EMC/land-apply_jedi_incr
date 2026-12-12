@@ -30,6 +30,7 @@ find_package(MPI REQUIRED Fortran)
 
 add_subdirectory(sorc/snow)
 add_subdirectory(sorc/soil)
+add_subdirectory(sorc/fv3jedi_land)
 add_subdirectory(sorc/fv3jedi_soil)
 add_subdirectory(sorc/fv3jedi_snow)
 add_subdirectory(test)

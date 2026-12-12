@@ -65,7 +65,7 @@ if [[ ${MACHINE_ID} == 'wcoss2' ]]; then
 fi
 
 # Run executable
-\${APRUN} ${EXECDIR}/fv3jedi_soil_incr.x fv3jedi_soil_incr.yaml > soilinc.erlog 2>&1
+\${APRUN} ${EXECDIR}/fv3jedi_land_incr.x fv3jedi_soil_incr.yaml > soilinc.erlog 2>&1
 EOF
 chmod 755 $runsh
 
